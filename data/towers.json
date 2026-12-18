@@ -1,0 +1,55 @@
+{
+  "_note": "Sample data. These towers and units are made up.",
+  "towers": [
+    {
+      "id": "aldermere",
+      "name": "The Aldermere",
+      "address": "Sample address, West 57th Street corridor",
+      "floors": 84,
+      "completed": 2021,
+      "amenities": ["pool", "private dining room", "golf simulator", "24-hour doorman"],
+      "monthly_common_charges_per_sqft": 2.85,
+      "listings": [
+        {"unit": "62A", "beds": 3, "baths": 3.5, "sqft": 3120, "ask": 18750000, "status": "available"},
+        {"unit": "71B", "beds": 4, "baths": 4.5, "sqft": 4410, "ask": 29500000, "status": "available"},
+        {"unit": "48C", "beds": 2, "baths": 2.5, "sqft": 1985, "ask": 9850000, "status": "in contract"}
+      ],
+      "recent_sales": [
+        {"unit": "55A", "closed": "2026-10-14", "price": 16400000, "sqft": 3120},
+        {"unit": "67B", "closed": "2026-09-02", "price": 27100000, "sqft": 4410}
+      ]
+    },
+    {
+      "id": "corvin",
+      "name": "Corvin Park Tower",
+      "address": "Sample address, Billionaires' Row area",
+      "floors": 91,
+      "completed": 2019,
+      "amenities": ["lap pool", "library", "wine cellar", "porte-cochere"],
+      "monthly_common_charges_per_sqft": 3.10,
+      "listings": [
+        {"unit": "80", "beds": 5, "baths": 6.5, "sqft": 7900, "ask": 52000000, "status": "available"},
+        {"unit": "58W", "beds": 3, "baths": 3.5, "sqft": 3350, "ask": 21900000, "status": "available"}
+      ],
+      "recent_sales": [
+        {"unit": "74", "closed": "2026-08-21", "price": 47800000, "sqft": 7900}
+      ]
+    },
+    {
+      "id": "halden",
+      "name": "Halden 111",
+      "address": "Sample address, Central Park South area",
+      "floors": 70,
+      "completed": 2023,
+      "amenities": ["spa", "screening room", "children's playroom", "fitness center"],
+      "monthly_common_charges_per_sqft": 2.60,
+      "listings": [
+        {"unit": "33E", "beds": 2, "baths": 2.5, "sqft": 1720, "ask": 7400000, "status": "available"},
+        {"unit": "52A", "beds": 4, "baths": 5.5, "sqft": 5200, "ask": 34000000, "status": "available"}
+      ],
+      "recent_sales": [
+        {"unit": "41E", "closed": "2026-11-03", "price": 6900000, "sqft": 1720}
+      ]
+    }
+  ]
+}

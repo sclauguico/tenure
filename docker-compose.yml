@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tenure
+      POSTGRES_PASSWORD: tenure
+      POSTGRES_DB: tenure
+    ports: ["127.0.0.1:5436:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tenure"]
+      interval: 2s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

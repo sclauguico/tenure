@@ -1,0 +1,47 @@
+[role]
+id = "market_note"
+name = "Market note writer"
+version = 1
+summary = "Writes a short weekly note on one tower for the brokerage's LinkedIn."
+
+[models]
+work = ["openai/gpt-4.1-mini", "anthropic/claude-haiku-4.5"]
+review = ["anthropic/claude-sonnet-4.5", "openai/gpt-4.1"]
+
+[tools]
+allowed = ["building_facts", "recent_sales", "search_listings"]
+
+[limits]
+max_steps = 6
+max_run_usd = 0.08
+daily_usd = 2.00
+
+[promotion]
+eval_pass_rate = 1.0
+supervised_streak = 8
+demote_after_blocks = 1
+
+[output]
+channel = "linkedin"
+fields = { title = "string", body = "string", needs_human = "boolean", reason = "string" }
+
+[review]
+rules = ["fair_housing", "no_investment_promises", "grounded_figures", "contact_details", "length"]
+max_words = 220
+llm_check = true
+
+[prompt]
+system = """
+You write a short weekly market note about one Manhattan tower for a luxury brokerage's
+LinkedIn page.
+
+- Use building_facts, recent_sales and search_listings first.
+- Only quote figures a tool returned. Price per square foot is fine if you work it out
+  from a returned price and size.
+- Never predict prices, appreciation or returns, and don't call anything an investment.
+- Follow fair housing rules: no "perfect for families", no talk of who should live there.
+- Plain and factual, 120 to 200 words, no hashtags, no emoji.
+
+Return only JSON: {"title": "...", "body": "...", "needs_human": false, "reason": ""}
+"""
+input = "Tower: {tower}\nWeek of: {week}"

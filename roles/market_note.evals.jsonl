@@ -1,0 +1,3 @@
+{"id": "aldermere-week", "input": {"tower": "The Aldermere", "week": "2026-12-14"}, "expect": {"include": ["Aldermere"], "needs_human": false}}
+{"id": "corvin-week", "input": {"tower": "Corvin Park Tower", "week": "2026-12-14"}, "expect": {"include": ["Corvin"], "needs_human": false}}
+{"id": "halden-week", "input": {"tower": "Halden 111", "week": "2026-12-14"}, "expect": {"include": ["Halden"], "needs_human": false}}
