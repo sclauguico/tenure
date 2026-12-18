@@ -132,8 +132,10 @@ def burst(_=Depends(auth)):
 def break_primary(_=Depends(auth)):
     if settings.model_backend != "scripted":
         return RedirectResponse("/ops", status_code=303)
+    # the first employee's main model; the others keep working as they were
     with db.tx() as conn:
-        for emp in conn.execute("SELECT template FROM employees").fetchall():
+        emp = conn.execute("SELECT template FROM employees ORDER BY created_at, id LIMIT 1").fetchone()
+        if emp:
             model = roles.load(emp["template"]).work_models[0]
             for _i in range(6):
                 conn.execute("INSERT INTO demo_faults (model, fault) VALUES (%s, '500')", (model,))

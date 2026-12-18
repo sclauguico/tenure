@@ -454,7 +454,9 @@ def page(msg: str = "", tab: str = "runs", _=Depends(auth)):
   </form>
 </div>"""
 
-    flash = f"<div class=flash>{e(msg)}</div>" if msg else ""
+    flash = ""
+    if msg:
+        flash = f"<div class='{'alert' if 'flags this text' in msg else 'flash'}'>{e(msg)}</div>"
     html = f"""<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>tenure · review queue</title><style>{CSS}{NAV_CSS}</style></head><body>
 <header><div class=in><b>tenure</b>{nav("review", today["waiting"])}
