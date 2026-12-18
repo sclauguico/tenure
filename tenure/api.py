@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
-from . import db, ops, tasks
+from . import db, floor, ops, tasks
 from .config import settings
 
 
@@ -16,6 +16,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="tenure", lifespan=lifespan)
 app.include_router(ops.router)
+app.include_router(floor.router)
 
 
 def admin(authorization: str = Header("")):

@@ -31,6 +31,21 @@ def auth(request: Request) -> str:
     raise HTTPException(401, headers={"WWW-Authenticate": 'Basic realm="tenure ops"'})
 
 
+def nav(on: str, waiting: int) -> str:
+    badge = f" <span class=badge>{waiting}</span>" if waiting else ""
+    return ("<nav>"
+            f"<a href='/ops' class='{'on' if on == 'floor' else ''}'>Floor</a>"
+            f"<a href='/ops/review' class='{'on' if on == 'review' else ''}'>Review queue{badge}</a>"
+            "</nav>")
+
+
+NAV_CSS = """
+nav { display:flex; gap:4px } nav a { text-decoration:none; color:var(--soft); font-size:13px; padding:6px 12px;
+  border-radius:7px } nav a.on { background:#eef0f3; color:var(--ink); font-weight:500 }
+nav .badge { background:var(--ink); color:#fff; border-radius:9px; padding:0 6px; font-size:11px; margin-left:3px }
+"""
+
+
 def e(v) -> str:
     return escape("" if v is None else str(v))
 
@@ -53,7 +68,7 @@ def back(msg: str = "", anchor: str = "", tab: str = "") -> RedirectResponse:
         q.append("msg=" + quote(msg))
     if tab:
         q.append("tab=" + tab)
-    return RedirectResponse("/ops" + ("?" + "&".join(q) if q else "") + (f"#{anchor}" if anchor else ""),
+    return RedirectResponse("/ops/review" + ("?" + "&".join(q) if q else "") + (f"#{anchor}" if anchor else ""),
                             status_code=303)
 
 
@@ -348,7 +363,7 @@ def _draft_card(t, role, run) -> str:
 </div>"""
 
 
-@router.get("", response_class=HTMLResponse)
+@router.get("/review", response_class=HTMLResponse)
 def page(msg: str = "", tab: str = "runs", _=Depends(auth)):
     with db.tx() as conn:
         emps = conn.execute("SELECT * FROM employees ORDER BY created_at, id").fetchall()
@@ -417,7 +432,7 @@ def page(msg: str = "", tab: str = "runs", _=Depends(auth)):
         or "<div class=calm>Nothing waiting. Drafts that need a person show up here.</div>"
     alert_html = "".join(f"<div><b>Alert</b> · {e(a['message'])} <span class=runline>{ago(a['first_at'])}</span></div>" for a in alerts)
     tab_links = "".join(
-        f"<a href='/ops?tab={k}' class='{'on' if tab == k else ''}'>{label} <span class=runline>{counts[k]}</span></a>"
+        f"<a href='/ops/review?tab={k}' class='{'on' if tab == k else ''}'>{label} <span class=runline>{counts[k]}</span></a>"
         for k, label in [("runs", "Runs"), ("sent", "Sent"), ("stages", "Stage changes"), ("evals", "Evals"), ("alerts", "Alerts")])
 
     emp_opts = "".join(f"<option value='{e(x['id'])}'>{e(role_by[x['template']].name)}</option>"
@@ -441,11 +456,10 @@ def page(msg: str = "", tab: str = "runs", _=Depends(auth)):
 
     flash = f"<div class=flash>{e(msg)}</div>" if msg else ""
     html = f"""<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>tenure · ops</title><style>{CSS}</style></head><body>
-<header><div class=in><b>tenure</b>
+<title>tenure · review queue</title><style>{CSS}{NAV_CSS}</style></head><body>
+<header><div class=in><b>tenure</b>{nav("review", today["waiting"])}
 <div class=today><span><strong>{today['runs']}</strong> runs today</span><span><strong>{money(today['spent'])}</strong> spent</span>
-<span><strong>{today['sent']}</strong> sent</span><span><strong>{today['waiting']}</strong> waiting for you</span>
-<span><strong>{today['workers']}</strong> workers up</span></div>
+<span><strong>{today['sent']}</strong> sent</span><span><strong>{today['workers']}</strong> workers up</span></div>
 <label class=live><input type=checkbox id=live> Live</label></div></header>
 <main>
 {flash}{f'<div class=alert>{alert_html}</div>' if alerts else ''}

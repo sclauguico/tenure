@@ -190,3 +190,17 @@ def test_reviewer_model_down_means_a_person_decides(concierge):
     _, status = run_next()
     assert status == "held"
     assert one("SELECT outcome FROM runs WHERE task_id = %s", task_id)["outcome"] == "unsure"
+
+
+def test_each_step_is_recorded_for_the_floor(concierge):
+    task_id = submit()
+    run_next()
+    from tenure import db as _db
+
+    from .helpers import one as _one
+    with _db.tx() as conn:
+        kinds = [r["kind"] for r in conn.execute(
+            "SELECT kind FROM events WHERE task_id = %s ORDER BY id", (task_id,)).fetchall()]
+    assert kinds[0] == "start" and kinds[-1] == "drafted"
+    assert {"tool", "thinking", "handover", "reviewing", "passed"} <= set(kinds)
+    assert _one("SELECT actor FROM events WHERE kind = 'passed'")["actor"] == "reviewer"

@@ -29,14 +29,15 @@ def test_unknown_employee(concierge):
 
 
 def test_ops_needs_basic_auth(concierge):
-    assert client.get("/ops").status_code == 401
-    assert client.get("/ops", headers=BASIC).status_code == 200
+    for path in ("/ops", "/ops/review", "/ops/feed"):
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers=BASIC).status_code == 200
 
 
 def test_approve_from_the_ops_page(concierge):
     task_id = client.post("/inbound/concierge", json=INQ, headers=BEARER).json()["task_id"]
     Worker("w1").tick()
-    page = client.get("/ops", headers=BASIC).text
+    page = client.get("/ops/review", headers=BASIC).text
     assert "62A" in page and "Needs approval" in page
     r = client.post(f"/ops/tasks/{task_id}/decide", data={"action": "approve", "text": ""},
                     headers=BASIC, follow_redirects=False)
@@ -49,5 +50,5 @@ def test_draft_text_is_escaped(concierge):
     evil = dict(INQ, id="x2", message="<img src=x onerror=alert(1)> do you have 3 beds?")
     client.post("/inbound/concierge", json=evil, headers=BEARER)
     Worker("w1").tick()
-    page = client.get("/ops", headers=BASIC).text
+    page = client.get("/ops/review", headers=BASIC).text
     assert "<img src=x" not in page and "&lt;img src=x" in page

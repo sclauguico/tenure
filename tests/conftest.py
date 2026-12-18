@@ -23,7 +23,7 @@ def _ensure_db():
 _ensure_db()
 db.migrate()
 
-TABLES = ("demo_faults, alerts, heartbeats, eval_runs, breakers, outbox, drafts, model_calls, runs, "
+TABLES = ("events, demo_faults, alerts, heartbeats, eval_runs, breakers, outbox, drafts, model_calls, runs, "
           "tasks, stage_events, employees")
 
 

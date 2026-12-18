@@ -18,6 +18,7 @@ KNOWN_RULES = {
 class Role:
     id: str
     name: str
+    persona: str
     version: int
     summary: str
     work_models: list[str]
@@ -63,7 +64,8 @@ def load(role_id: str) -> Role:
         raw["output"], raw["review"], raw["prompt"],
     )
     return Role(
-        id=r["id"], name=r["name"], version=r["version"], summary=r.get("summary", ""),
+        id=r["id"], name=r["name"], persona=r.get("persona", r["name"]),
+        version=r["version"], summary=r.get("summary", ""),
         work_models=m["work"], review_models=m.get("review", []),
         tools=raw.get("tools", {}).get("allowed", []),
         max_steps=lim["max_steps"], max_run_usd=lim["max_run_usd"], daily_usd=lim["daily_usd"],

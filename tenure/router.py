@@ -126,6 +126,8 @@ class Router:
                 continue
             for attempt in (1, 2):
                 self.budget.check()
+                if hasattr(self.trace, "note") and purpose == "work":
+                    self.trace.note("thinking", f"Thinking ({model.split('/')[-1]})")
                 t0 = time.monotonic()
                 try:
                     reply = backend().complete(model, messages, tools)

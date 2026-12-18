@@ -10,13 +10,17 @@ demo mode): errors, 429s, garbage output.
 """
 
 import json
+import os
+import random
 import re
+import time
 
 from .base import Permanent, RateLimited, Reply, ToolCall, Transient
 
 # model -> list of queued faults: "500", "429", "429:30", "garbage", "400"
 FAULTS: dict[str, list[str]] = {}
 
+LATENCY = float(os.getenv("SCRIPTED_LATENCY", "0"))
 PRICE_PER_1K = {"in": 0.0008, "out": 0.004}
 
 
@@ -59,6 +63,8 @@ def _next_fault(model: str) -> str | None:
 
 
 def complete(model: str, messages: list[dict], tools=None) -> Reply:
+    if LATENCY:  # demo only: real models take a second or two, and the floor view looks dead without it
+        time.sleep(random.uniform(LATENCY * 0.6, LATENCY * 1.4))
     fault = _next_fault(model)
     if fault:
         if fault.startswith("429"):

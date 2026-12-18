@@ -1,6 +1,7 @@
 [role]
 id = "concierge"
 name = "Inbound concierge"
+persona = "Ava"
 version = 3
 summary = "Answers buyer inquiries about the towers by email, using only listing data."
 

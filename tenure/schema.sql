@@ -134,3 +134,15 @@ CREATE TABLE IF NOT EXISTS demo_faults (
   model text NOT NULL,
   fault text NOT NULL
 );
+
+-- what each employee is doing right now, step by step, for the floor view
+CREATE TABLE IF NOT EXISTS events (
+  id          bigserial PRIMARY KEY,
+  at          timestamptz NOT NULL DEFAULT now(),
+  actor       text NOT NULL,      -- employee id, or 'reviewer'
+  employee_id text NOT NULL,
+  task_id     bigint,
+  kind        text NOT NULL,
+  text        text NOT NULL
+);
+CREATE INDEX IF NOT EXISTS events_recent ON events (id DESC);

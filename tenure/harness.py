@@ -12,6 +12,7 @@ import logging
 
 from . import db, promotion, reviewer, roles, tools
 from .alerts import raise_alert
+from .live import LiveTrace
 from .router import AllModelsFailed, Budget, BudgetExceeded, Router
 
 log = logging.getLogger("tenure.harness")
@@ -118,10 +119,23 @@ def run(task: dict, worker_id: str | None = None) -> str:
         ).fetchone()["id"]
 
     budget = Budget(emp["id"], role.max_run_usd, role.daily_usd)
-    router = Router(emp["id"], budget, run_id)
+    trace = LiveTrace(emp["id"], task["id"])
+    router = Router(emp["id"], budget, run_id, trace)
+    inp = task["input"]
+    who = inp.get("name") or inp.get("tower") or "a task"
+    what = inp.get("message") or f"weekly note for {inp.get('tower')}"
+    trace.note("start", f"{'Eval: ' if task['is_eval'] else ''}Picked up {who}: \"{what[:90]}\"")
     try:
         output, context = work(role, task["input"], router)
+        trace.note("handover", "Draft written; sending it to the Quality Reviewer")
+        trace.note("reviewing", f"Checking {role.persona}'s draft", actor="reviewer")
         verdict = reviewer.review(role, output, context, router)
+        if verdict["verdict"] == "pass":
+            trace.note("passed", f"Passed {role.persona}'s draft", actor="reviewer")
+        else:
+            why = "; ".join(f"{f['rule']}: {f['detail']}" for f in verdict["findings"])[:160]
+            trace.note("blocked", f"{'Blocked' if verdict['verdict'] == 'block' else 'Unsure about'} "
+                       f"{role.persona}'s draft: {why}", actor="reviewer")
     except BudgetExceeded as e:
         return _budget_hit(task, worker_id, run_id, router, emp, e)
     except AllModelsFailed as e:
@@ -149,6 +163,14 @@ def run(task: dict, worker_id: str | None = None) -> str:
             raise_alert(conn, f"handoff:{task['id']}",
                         f"{emp['id']} handed task {task['id']} to a person: {output.get('reason', '')}")
 
+    trace.note(outcome, {
+        "sandboxed": "Eval done; nothing sent",
+        "handoff": f"Handed to a person: {output.get('reason', '')}",
+        "blocked": "Held for a person after the reviewer blocked it",
+        "unsure": "Held for a person; the reviewer couldn't check it",
+        "drafted": "Waiting for your approval",
+        "sent": f"Sent to {task['input'].get('email') or role.channel}",
+    }.get(status if status == "sandboxed" else outcome, outcome))
     verdict["_tool_results"] = context["tool_results"]
     status = _settle(task, worker_id, run_id, router, output, verdict, status, outcome, None,
                      side_effects)
