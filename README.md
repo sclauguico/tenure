@@ -122,7 +122,7 @@ than half of an employee's recent runs failing. Alerts go to `ALERT_WEBHOOK_URL`
 uv run pytest -q
 ```
 
-47 tests against a real Postgres. CI runs them, then hires both roles from scratch and
+48 tests against a real Postgres. CI runs them, then hires both roles from scratch and
 fails if either doesn't pass its evals.
 
 ## Known gaps
