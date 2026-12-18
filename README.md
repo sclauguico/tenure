@@ -19,8 +19,10 @@ uv run tenure hire market_note
 ./scripts/dev.sh                  # API on :8110 and two workers
 ```
 
-Open http://localhost:8110/ops (user `admin`, password `local-admin`). Send an inquiry from
-the "Try it" box and approve or edit the draft.
+Open http://localhost:8110/ops (user `admin`, password `local-admin`). The floor shows
+each employee working live: what it's looking up, where the task is between draft and
+review, its spend and its streak. "Give them work" queues a batch. Drafts land in the
+review queue, where you approve, edit or reject them.
 
 By default the models are a scripted stand-in (`tenure/models/scripted.py`) so this runs
 without a key and the tests are deterministic. Set `MODEL_BACKEND=openrouter` and
