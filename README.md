@@ -9,6 +9,10 @@ The domain is real estate because the consequences are: one wrong sentence to a 
 (a fair housing slip, a promised return, a made-up sale price) is a compliance problem,
 not a typo. The towers and units in `data/towers.json` are made up.
 
+3-minute demo and write-up: https://tenure-harness.vercel.app
+
+![architecture](docs/architecture.png)
+
 ## Running it
 
 ```sh
