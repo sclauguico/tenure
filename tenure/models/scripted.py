@@ -26,6 +26,9 @@ def inject(model: str, *faults: str) -> None:
 
 def reset() -> None:
     FAULTS.clear()
+    from .. import db
+    with db.tx() as conn:
+        conn.execute("DELETE FROM demo_faults")
 
 
 def _cost(tokens_in, tokens_out):
@@ -42,10 +45,22 @@ def money(n) -> str:
     return f"${n:,.0f}" if n >= 1000 else f"${n:,.2f}"
 
 
-def complete(model: str, messages: list[dict], tools=None) -> Reply:
+def _next_fault(model: str) -> str | None:
     queue = FAULTS.get(model) or []
     if queue:
-        fault = queue.pop(0)
+        return queue.pop(0)
+    from .. import db  # faults queued from the ops page live in Postgres so every worker sees them
+    with db.tx() as conn:
+        row = conn.execute(
+            "DELETE FROM demo_faults WHERE id = (SELECT id FROM demo_faults WHERE model = %s"
+            " ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING fault", (model,)
+        ).fetchone()
+    return row["fault"] if row else None
+
+
+def complete(model: str, messages: list[dict], tools=None) -> Reply:
+    fault = _next_fault(model)
+    if fault:
         if fault.startswith("429"):
             raise RateLimited(float(fault.split(":")[1]) if ":" in fault else 1.0, f"{model} 429")
         if fault == "500":
@@ -138,7 +153,9 @@ def _concierge(model, messages, tools):
                          f"charges are about {money(facts['monthly_common_charges_per_sqft'])} "
                          "per square foot per month.")
 
-    for u in units:
+    about_units = (m or unit_q or "under $" in low or
+                   any(w in low for w in ("do you have", "available", "asking", "for sale", "anything at")))
+    for u in units if about_units else []:
         if u["status"] != "available":
             lines.append(f"{u['unit']} is currently in contract, so it isn't available.")
         elif "sell for" not in low:

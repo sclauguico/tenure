@@ -127,3 +127,10 @@ CREATE TABLE IF NOT EXISTS alerts (
   last_sent   timestamptz NOT NULL DEFAULT now(),
   resolved_at timestamptz
 );
+
+-- scripted backend only: faults queued from the ops page, picked up by any worker
+CREATE TABLE IF NOT EXISTS demo_faults (
+  id    bigserial PRIMARY KEY,
+  model text NOT NULL,
+  fault text NOT NULL
+);

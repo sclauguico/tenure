@@ -1,3 +1,10 @@
+x-app: &app
+  build: .
+  env_file: .env.docker
+  depends_on:
+    db: { condition: service_healthy }
+  restart: unless-stopped
+
 services:
   db:
     image: postgres:16-alpine
@@ -11,5 +18,24 @@ services:
       interval: 2s
       retries: 20
     volumes: [pgdata:/var/lib/postgresql/data]
+
+  api:
+    <<: *app
+    command: sh -c "exec uvicorn tenure.api:app --host 0.0.0.0 --port 8110"
+    ports: ["127.0.0.1:8110:8110"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8110/healthz')"]
+      interval: 10s
+
+  worker:
+    <<: *app
+    command: sh -c "exec tenure worker"
+    deploy: { replicas: 2 }
+    stop_grace_period: 90s   # let a running task finish
+
+  monitor:
+    <<: *app
+    command: sh -c "exec tenure monitor --loop"
+
 volumes:
   pgdata:

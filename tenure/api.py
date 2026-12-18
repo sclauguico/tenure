@@ -1,4 +1,5 @@
 import hmac
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
@@ -6,13 +7,15 @@ from pydantic import BaseModel
 from . import db, ops, tasks
 from .config import settings
 
-app = FastAPI(title="tenure")
-app.include_router(ops.router)
 
-
-@app.on_event("startup")
-def _migrate():
+@asynccontextmanager
+async def lifespan(_app):
     db.migrate()
+    yield
+
+
+app = FastAPI(title="tenure", lifespan=lifespan)
+app.include_router(ops.router)
 
 
 def admin(authorization: str = Header("")):
